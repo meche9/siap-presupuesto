@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import UnidadesEjecutoras from './UnidadesEjecutoras';
+import NavCard from '../../../components/ui/NavCard';
 
 // Sub-components placeholder
 // UnidadesEjecutoras is now imported
@@ -77,24 +78,14 @@ export default function Formulacion() {
                 {/* Left Column - Navigation (30%) */}
                 <div className="w-full lg:w-[20%] space-y-4">
                     {navigationItems.map((item) => (
-                        <div
+                        <NavCard
                             key={item.id}
+                            title={item.title}
+                            description={item.description}
+                            isActive={activeTab === item.id}
                             onClick={() => setActiveTab(item.id)}
-                            className={`
-                                rounded-xl p-6 shadow-sm cursor-pointer transition-all duration-200
-                                border-l-4
-                                ${activeTab === item.id
-                                    ? 'bg-blue-50 ring-2 ring-blue-100 shadow-md translate-x-2'
-                                    : 'bg-white hover:shadow-md hover:translate-x-1'
-                                }
-                            `}
-                            style={{ borderLeftColor: item.color === 'red' ? '#df0d0dff' : item.color === 'blue' ? '#3b82f6' : item.color === 'purple' ? '#a855f7' : '#10b981' }}
-                        >
-                            <h3 className={`text-lg font-bold mb-2 ${activeTab === item.id ? 'text-gray-900' : 'text-gray-700'}`}>
-                                {item.title}
-                            </h3>
-                            <p className="text-gray-500 text-sm">{item.description}</p>
-                        </div>
+                            color={item.color}
+                        />
                     ))}
                 </div>
 

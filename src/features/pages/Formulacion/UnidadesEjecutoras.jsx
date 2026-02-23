@@ -1,9 +1,14 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Edit2, Power, Search, Filter, Plus } from 'lucide-react';
+import Button from '../../../components/ui/Button';
+import DataTable from '../../../components/ui/DataTable';
+import Modal from '../../../components/ui/Modal';
 
 const UnidadesEjecutoras = () => {
+    const [isModalOpen, setIsModalOpen] = useState(false);
+
     // Mock Data based on requested schema
-    const mockData = [
+    const datos = [
         {
             uuid: '123e4567-e89b-12d3-a456-426614174000',
             unidad: '01',
@@ -12,6 +17,7 @@ const UnidadesEjecutoras = () => {
             estatus: 'Activo',
             created_at: '2026-01-15 10:00:00'
         },
+        // ... (rest of the mock data remains the same)
         {
             uuid: '223e4567-e89b-12d3-a456-426614174001',
             unidad: '02',
@@ -134,6 +140,64 @@ const UnidadesEjecutoras = () => {
         },
     ];
 
+    const columns = [
+        {
+            header: 'Unidad',
+            accessor: 'unidad',
+            render: (item) => (
+                <span className="font-mono text-sm font-medium text-blue-600 bg-blue-50 px-2 py-1 rounded-md">
+                    {item.unidad}
+                </span>
+            )
+        },
+        {
+            header: 'Año',
+            accessor: 'anio',
+            className: 'text-gray-600'
+        },
+        {
+            header: 'Descripción',
+            accessor: 'desUnidad',
+            className: 'font-medium text-gray-900'
+        },
+        {
+            header: 'Estatus',
+            accessor: 'estatus',
+            render: (item) => (
+                <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium border ${item.estatus === 'Activo'
+                    ? 'bg-emerald-50 text-emerald-700 border-emerald-100'
+                    : 'bg-red-50 text-red-700 border-red-100'
+                    }`}>
+                    <span className={`w-1.5 h-1.5 rounded-full ${item.estatus === 'Activo' ? 'bg-emerald-500' : 'bg-red-500'}`} />
+                    {item.estatus}
+                </span>
+            )
+        },
+        {
+            header: 'Acciones',
+            align: 'right',
+            render: (item) => (
+                <div className="flex items-center justify-end gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                    <Button
+                        variant="ghost"
+                        size="sm"
+                        icon={Edit2}
+                        title="Editar"
+                        onClick={() => console.log('Edit', item.uuid)}
+                    />
+                    <Button
+                        variant="ghost"
+                        size="sm"
+                        color={item.estatus === 'Activo' ? 'danger' : 'success'}
+                        icon={Power}
+                        title={item.estatus === 'Activo' ? 'Desactivar' : 'Activar'}
+                        onClick={() => console.log('Toggle Status', item.uuid)}
+                    />
+                </div>
+            )
+        }
+    ];
+
     return (
         <div className="space-y-6 animate-in fade-in slide-in-from-right-4 duration-500">
             {/* Header Section */}
@@ -146,10 +210,13 @@ const UnidadesEjecutoras = () => {
                         Administración y control de las unidades administrativas del presupuesto {new Date().getFullYear()}.
                     </p>
                 </div>
-                <button className="flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg transition-colors font-medium shadow-lg hover:shadow-blue-200">
-                    <Plus size={18} />
+                <Button
+                    icon={Plus}
+                    size="md"
+                    onClick={() => setIsModalOpen(true)}
+                >
                     Nueva Unidad
-                </button>
+                </Button>
             </div>
 
             {/* Main Content Card */}
@@ -165,79 +232,90 @@ const UnidadesEjecutoras = () => {
                         />
                     </div>
                     <div className="flex items-center gap-2">
-                        <button className="p-2 text-gray-500 hover:text-gray-700 hover:bg-gray-100 rounded-lg transition-colors">
-                            <Filter size={18} />
-                        </button>
+                        <Button
+                            variant="ghost"
+                            color="secondary"
+                            size="sm"
+                            icon={Filter}
+                            onClick={() => console.log('Filter')}
+                        />
                     </div>
                 </div>
 
                 {/* Table */}
-                <div className="overflow-x-auto">
-                    <table className="w-full">
-                        <thead className="bg-gray-50/50">
-                            <tr>
-                                <th className="px-6 py-4 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Unidad</th>
-                                <th className="px-6 py-4 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Año</th>
-                                <th className="px-6 py-4 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Descripción</th>
-                                <th className="px-6 py-4 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Estatus</th>
-                                <th className="px-6 py-4 text-right text-xs font-semibold text-gray-500 uppercase tracking-wider">Acciones</th>
-                            </tr>
-                        </thead>
-                        <tbody className="divide-y divide-gray-100">
-                            {mockData.map((item) => (
-                                <tr key={item.uuid} className="hover:bg-blue-50/30 transition-colors group">
-                                    <td className="px-6 py-4 whitespace-nowrap">
-                                        <span className="font-mono text-sm font-medium text-blue-600 bg-blue-50 px-2 py-1 rounded-md">
-                                            {item.unidad}
-                                        </span>
-                                    </td>
-                                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">
-                                        {item.anio}
-                                    </td>
-                                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900 font-medium">
-                                        {item.desUnidad}
-                                    </td>
-                                    <td className="px-6 py-4 whitespace-nowrap">
-                                        <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium border ${item.estatus === 'Activo'
-                                            ? 'bg-emerald-50 text-emerald-700 border-emerald-100'
-                                            : 'bg-red-50 text-red-700 border-red-100'
-                                            }`}>
-                                            <span className={`w-1.5 h-1.5 rounded-full ${item.estatus === 'Activo' ? 'bg-emerald-500' : 'bg-red-500'
-                                                }`}></span>
-                                            {item.estatus}
-                                        </span>
-                                    </td>
-                                    <td className="px-6 py-4 whitespace-nowrap text-right text-sm">
-                                        <div className="flex items-center justify-end gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
-                                            <button className="p-2 text-blue-600 hover:bg-blue-50 rounded-lg transition-colors tooltip" title="Editar">
-                                                <Edit2 size={16} />
-                                            </button>
-                                            <button
-                                                className={`p-2 rounded-lg transition-colors ${item.estatus === 'Activo'
-                                                    ? 'text-red-500 hover:bg-red-50'
-                                                    : 'text-emerald-500 hover:bg-emerald-50'
-                                                    }`}
-                                                title={item.estatus === 'Activo' ? 'Desactivar' : 'Activar'}
-                                            >
-                                                <Power size={16} />
-                                            </button>
-                                        </div>
-                                    </td>
-                                </tr>
-                            ))}
-                        </tbody>
-                    </table>
-                </div>
+                <DataTable columns={columns} data={datos} />
 
                 {/* Footer / Pagination Placeholder */}
                 <div className="p-4 border-t border-gray-100 bg-gray-50/30 flex justify-between items-center text-xs text-gray-500">
-                    <span>Mostrando {mockData.length} unidades</span>
+                    <span>Mostrando {datos.length} unidades</span>
                     <div className="flex gap-1">
-                        <button className="px-3 py-1 bg-white border border-gray-200 rounded-md hover:bg-gray-50 disabled:opacity-50" disabled>Anterior</button>
-                        <button className="px-3 py-1 bg-white border border-gray-200 rounded-md hover:bg-gray-50 disabled:opacity-50" disabled>Siguiente</button>
+                        <Button variant="outline" size="sm" color="secondary" disabled>Anterior</Button>
+                        <Button variant="outline" size="sm" color="secondary" disabled>Siguiente</Button>
                     </div>
                 </div>
             </div>
+
+            {/* Modal para Nueva Unidad */}
+            <Modal
+                isOpen={isModalOpen}
+                onClose={() => setIsModalOpen(false)}
+                title="Nueva Unidad Ejecutora"
+                size="md"
+                closeOnOverlayClick={true}
+                footer={
+                    <div className="flex justify-end gap-3">
+                        <Button
+                            variant="ghost"
+                            color="secondary"
+                            onClick={() => setIsModalOpen(false)}
+                        >
+                            Cancelar
+                        </Button>
+                        <Button
+                            color="primary"
+                            onClick={() => setIsModalOpen(false)}
+                        >
+                            Guardar Unidad
+                        </Button>
+                    </div>
+                }
+            >
+                <div className="space-y-4">
+                    <div className="grid grid-cols-2 gap-4">
+                        <div className="space-y-1">
+                            <label className="text-sm font-semibold text-gray-700">Código de Unidad</label>
+                            <input
+                                type="text"
+                                placeholder="Ej: 05"
+                                className="w-full px-4 py-2 rounded-lg border border-gray-200 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all"
+                            />
+                        </div>
+                        <div className="space-y-1">
+                            <label className="text-sm font-semibold text-gray-700">Año Fiscal</label>
+                            <input
+                                type="number"
+                                defaultValue={new Date().getFullYear()}
+                                className="w-full px-4 py-2 rounded-lg border border-gray-200 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all"
+                            />
+                        </div>
+                    </div>
+                    <div className="space-y-1">
+                        <label className="text-sm font-semibold text-gray-700">Descripción o Nombre</label>
+                        <input
+                            type="text"
+                            placeholder="Ej: Dirección de Servicios Públicos"
+                            className="w-full px-4 py-2 rounded-lg border border-gray-200 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all"
+                        />
+                    </div>
+                    <div className="space-y-1">
+                        <label className="text-sm font-semibold text-gray-700">Estatus Inicial</label>
+                        <select className="w-full px-4 py-2 rounded-lg border border-gray-200 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all bg-white">
+                            <option value="Activo">Activo</option>
+                            <option value="Inactivo">Inactivo</option>
+                        </select>
+                    </div>
+                </div>
+            </Modal>
         </div>
     );
 };
